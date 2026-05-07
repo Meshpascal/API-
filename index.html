@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>M-Pesa Payment Gateway | Secure PIN Transfer</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(145deg, #e9ecef 0%, #d4d9e2 100%);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+
+    /* card container */
+    .payment-card {
+      max-width: 400px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 2rem;
+      box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    .inner {
+      padding: 1.75rem 1.5rem 2rem;
+    }
+
+    /* brand area */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .mpesa-badge {
+      background: #00a650;
+      width: 48px;
+      height: 48px;
+      border-radius: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.6rem;
+      color: white;
+      box-shadow: 0 6px 12px -8px rgba(0,166,80,0.3);
+    }
+    .brand-text h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: #121826;
+    }
+    .brand-text p {
+      font-size: 0.7rem;
+      color: #5f6c84;
+      font-weight: 500;
+    }
+
+    .divider-light {
+      border: none;
+      height: 1px;
+      background: #edf2f7;
+      margin: 1rem 0 1.25rem 0;
+    }
+
+    /* amount tile */
+    .tile-amount {
+      background: #eef9f2;
+      border-radius: 1.25rem;
+      padding: 1rem 1.25rem;
+      border: 1px solid #c2f0d4;
+      margin-bottom: 1.75rem;
+    }
+    .amount-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #0b6e4a;
+    }
+    .amount-number {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #065a3c;
+      letter-spacing: -0.5px;
+      margin: 0.25rem 0 0.2rem;
+    }
+    .recipient-detail {
+      font-size: 0.85rem;
+      color: #2c6e49;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .recipient-detail i {
+      font-size: 1rem;
+    }
+
+    /* info row */
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      background: #f8fafc;
+      padding: 0.8rem 1rem;
+      border-radius: 1rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.8rem;
+      color: #2c3e50;
+      border: 1px solid #eef2f8;
+    }
+
+    /* PIN prompt */
+    .pin-prompt {
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #2d3a4b;
+      margin-bottom: 1rem;
+    }
+
+    /* dot indicators */
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 1.2rem;
+      margin-bottom: 2rem;
+    }
+    .dot {
+      width: 1rem;
+      height: 1rem;
+      border-radius: 50%;
+      background: #e2e8f0;
+      border: 2px solid #cbd5e1;
+      transition: all 0.12s linear;
+    }
+    .dot.filled {
+      background: #00a650;
+      border-color: #00a650;
+      box-shadow: 0 0 0 2px rgba(0,166,80,0.2);
+    }
+
+    /* keypad grid */
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.7rem;
+      margin-bottom: 1.5rem;
+    }
+    .key {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      text-align: center;
+      padding: 0.85rem 0;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #0f172a;
+      cursor: pointer;
+      transition: 0.1s linear;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+    }
+    .key:active {
+      transform: scale(0.96);
+      background: #e6edf4;
+    }
+    .key.del-key {
+      font-size: 1.2rem;
+      color: #475569;
+    }
+    .key.empty {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    /* confirm button */
+    .confirm-pin-btn {
+      width: 100%;
+      background: #d1d5db;
+      border: none;
+      border-radius: 1.2rem;
+      padding: 0.9rem;
+      font-weight: 700;
+      font-size: 1rem;
+      font-family: 'Inter', sans-serif;
+      color: #6c757d;
+      transition: all 0.2s;
+      cursor: not-allowed;
+      margin-bottom: 1rem;
+    }
+    .confirm-pin-btn.active {
+      background: #00a650;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 8px 18px -6px rgba(0,166,80,0.4);
+    }
+    .confirm-pin-btn.active:active {
+      transform: scale(0.97);
+      background: #008c44;
+    }
+
+    .cancel-action {
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #94a3b8;
+      cursor: pointer;
+      background: none;
+      width: fit-content;
+      margin: 0 auto;
+      padding: 0.3rem 0.8rem;
+      border-radius: 2rem;
+      transition: 0.1s;
+    }
+    .cancel-action:hover {
+      color: #475569;
+      background: #f1f5f9;
+    }
+
+    /* success view */
+    .success-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0.5rem 0 1rem;
+    }
+    .success-icon {
+      width: 4.5rem;
+      height: 4.5rem;
+      background: #dcfce7;
+      border-radius: 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.2rem;
+    }
+    .success-icon i {
+      font-size: 2.5rem;
+      color: #00a650;
+    }
+    .success-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+    }
+    .success-details {
+      background: #f8fafc;
+      padding: 0.9rem 1.2rem;
+      border-radius: 1.2rem;
+      width: 100%;
+      margin: 1rem 0;
+      font-size: 0.85rem;
+      border: 1px solid #eef2f6;
+    }
+    .ref-code {
+      font-family: monospace;
+      font-weight: 600;
+      color: #1f3a4b;
+      letter-spacing: 1px;
+    }
+    .new-txn-btn {
+      background: #eef2ff;
+      border: none;
+      padding: 0.7rem 1.2rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      font-size: 0.8rem;
+      margin-top: 1rem;
+      cursor: pointer;
+      color: #1e293b;
+    }
+
+    /* Shake animation */
+    @keyframes shakePin {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .shake-dots {
+      animation: shakePin 0.3s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    .footer-note {
+      font-size: 0.65rem;
+      text-align: center;
+      margin-top: 1rem;
+      color: #8b9eb0;
+    }
+  </style>
+</head>
+<body>
+<div class="payment-card">
+  <div class="inner">
+    <!-- PIN INPUT SECTION -->
+    <div id="pinSection">
+      <div class="brand">
+        <div class="mpesa-badge">M</div>
+        <div class="brand-text">
+          <h2>M-Pesa Express</h2>
+          <p>Secure payment • STK push</p>
+        </div>
+      </div>
+      <hr class="divider-light">
+
+      <!-- editable transaction details -->
+      <div class="tile-amount">
+        <div class="amount-label">💸 AMOUNT TO PAY</div>
+        <div class="amount-number" id="displayAmount">KES 2,500.00</div>
+        <div class="recipient-detail">
+          <i class="ti ti-user-check"></i>
+          <span id="displayRecipient">EZRI TECHNOLOGIES</span>
+        </div>
+      </div>
+
+      <!-- dynamic phone number row (user can customize recipient phone number) -->
+      <div class="info-row">
+        <span><i class="ti ti-phone-call"></i> Send to</span>
+        <span><strong id="displayPhone">+254 712 345 678</strong></span>
+      </div>
+
+      <div class="pin-prompt">
+        <i class="ti ti-lock"></i> Enter M-Pesa PIN ({{pinLength}} digits)
+      </div>
+
+      <div class="pin-dots" id="pinDotsContainer">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+
+      <div class="keypad-grid" id="keypadGrid">
+        <div class="key" data-value="1">1</div>
+        <div class="key" data-value="2">2</div>
+        <div class="key" data-value="3">3</div>
+        <div class="key" data-value="4">4</div>
+        <div class="key" data-value="5">5</div>
+        <div class="key" data-value="6">6</div>
+        <div class="key" data-value="7">7</div>
+        <div class="key" data-value="8">8</div>
+        <div class="key" data-value="9">9</div>
+        <div class="key empty"></div>
+        <div class="key" data-value="0">0</div>
+        <div class="key del-key" data-value="del"><i class="ti ti-backspace"></i> DEL</div>
+      </div>
+
+      <button class="confirm-pin-btn" id="confirmPinBtn">Confirm Payment</button>
+      <div class="cancel-action" id="cancelPinBtn">✖ Cancel & clear PIN</div>
+      <div class="footer-note">Demo • PIN not stored. Simulated transaction</div>
+    </div>
+
+    <!-- SUCCESS VIEW (after PIN acceptance) -->
+    <div id="successSection" class="success-screen">
+      <div class="success-icon">
+        <i class="ti ti-circle-check"></i>
+      </div>
+      <div class="success-title">✓ Payment completed</div>
+      <div class="success-details">
+        <div style="margin-bottom: 8px;"><strong id="successAmountSpan">KES 2,500.00</strong><br>sent to</div>
+        <div style="font-weight: 700;" id="successRecipientSpan">Nairobi Supermarket</div>
+        <div style="margin-top: 8px; font-size:0.75rem;">via M-Pesa Business Pay</div>
+      </div>
+      <div class="ref-code" id="transactionRef">Ref: MPS-7821-9A4F</div>
+      <button class="new-txn-btn" id="newTransactionBtn">➕ New Payment</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ------------------------------
+  //  CUSTOMIZABLE SETTINGS
+  // ------------------------------
+  // ✏️ EDIT below: amount, recipient name, phone number, PIN length
+  const AMOUNT = 50.00;               // KES amount
+  const RECIPIENT_NAME = "Nairobi Supermarket";
+  const RECIPIENT_PHONE = "+254 117004908";   // Phone number that receives money (business till / paybill)
+  const PIN_LENGTH = 4;                 // Set to 6 for 6-digit PIN (dots auto adjust)
+  // demo "correct PIN" for simulation: any 4 or 6 digit PIN will work, but we demonstrate realistic flow
+  // we aren't storing any actual PIN, but we simulate successful deduction after entering any PIN that has length = PIN_LENGTH
+  // for realism: you can keep it as any PIN works (like STK push simulation)
+  // ------------------------------------------------------
+
+  // DOM elements
+  const pinSection = document.getElementById('pinSection');
+  const successSection = document.getElementById('successSection');
+  const pinDotsContainer = document.getElementById('pinDotsContainer');
+  const confirmBtn = document.getElementById('confirmPinBtn');
+  const cancelBtn = document.getElementById('cancelPinBtn');
+  const keypad = document.getElementById('keypadGrid');
+  const newTxnBtn = document.getElementById('newTransactionBtn');
+
+  // Dynamic text updates
+  document.getElementById('displayAmount').innerText = `KES ${AMOUNT.toFixed(2)}`;
+  document.getElementById('displayRecipient').innerText = RECIPIENT_NAME;
+  document.getElementById('displayPhone').innerHTML = RECIPIENT_PHONE;
+  document.getElementById('successAmountSpan').innerText = `KES ${AMOUNT.toFixed(2)}`;
+  document.getElementById('successRecipientSpan').innerText = RECIPIENT_NAME;
+
+  // generate random transaction reference
+  function generateRef() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';
+    let ref = 'MPE';
+    for(let i=0; i<8; i++) {
+      ref += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return ref;
+  }
+
+  let currentPin = [];   // store entered digits
+  let transactionRefCode = generateRef();
+
+  function updateDotsAndButton() {
+    // rebuild dots based on PIN_LENGTH
+    const dots = document.querySelectorAll('.dot');
+    // if the existing dots count doesn't match PIN_LENGTH, recreate dots
+    if (dots.length !== PIN_LENGTH) {
+      pinDotsContainer.innerHTML = '';
+      for (let i = 0; i < PIN_LENGTH; i++) {
+        const newDot = document.createElement('div');
+        newDot.classList.add('dot');
+        pinDotsContainer.appendChild(newDot);
+      }
+    }
+    const freshDots = document.querySelectorAll('.dot');
+    for (let i = 0; i < freshDots.length; i++) {
+      if (i < currentPin.length) freshDots[i].classList.add('filled');
+      else freshDots[i].classList.remove('filled');
+    }
+    // enable confirm button only when pin length matches required length
+    if (currentPin.length === PIN_LENGTH) {
+      confirmBtn.classList.add('active');
+    } else {
+      confirmBtn.classList.remove('active');
+    }
+  }
+
+  // helper to add shake effect
+  function shakePinDots() {
+    const container = document.getElementById('pinDotsContainer');
+    container.classList.add('shake-dots');
+    setTimeout(() => {
+      container.classList.remove('shake-dots');
+    }, 300);
+  }
+
+  // clear pin with visual feedback
+  function clearPin(resetWithShake = false) {
+    currentPin = [];
+    updateDotsAndButton();
+    if (resetWithShake) {
+      shakePinDots();
+    }
+  }
+
+  // handle keypad input
+  function onKeypadPress(value) {
+    if (value === 'del') {
+      if (currentPin.length > 0) {
+        currentPin.pop();
+        updateDotsAndButton();
+      } else {
+        // slight feedback when empty backspace
+        shakePinDots();
+      }
+      return;
+    }
+    // numeric digit
+    if (currentPin.length < PIN_LENGTH) {
+      currentPin.push(value);
+      updateDotsAndButton();
+    } else {
+      // if already full, still provide subtle feedback (optional shake)
+      shakePinDots();
+    }
+  }
+
+  // simulate M-Pesa transaction: deduction from user's M-Pesa account
+  // This will replace the UI with success screen after a short delay (realistic)
+  function processMpesaPayment() {
+    const enteredPin = currentPin.join('');
+    if (enteredPin.length !== PIN_LENGTH) return;
+
+    // In real system: This sends the PIN + amount + phone to M-Pesa API (Safaricom)
+    // For simulation, we assume the PIN is submitted for validation, and transaction succeeds.
+    // (since we don't store real passwords, any PIN digits of correct length works for demo)
+    // But user's expectation: the money is deducted from their M-Pesa wallet.
+    // We'll show a loading simulation (like processing USSD)
+    const btn = confirmBtn;
+    const originalText = btn.innerText;
+    btn.innerText = "Processing...";
+    btn.classList.remove('active');
+    btn.style.opacity = "0.7";
+    btn.style.pointerEvents = "none";
+
+    // Simulate backend validation & STK push prompt (real-life would need OTP)
+    setTimeout(() => {
+      // transaction logs (mock deduction)
+      console.log(`[M-Pesa] KES ${AMOUNT.toFixed(2)} sent to ${RECIPIENT_NAME} (${RECIPIENT_PHONE}) with PIN: ****`);
+      // new reference for success
+      transactionRefCode = generateRef();
+      document.getElementById('transactionRef').innerText = `Ref: ${transactionRefCode}`;
+
+      // hide pin view and show success screen
+      pinSection.style.display = 'none';
+      successSection.style.display = 'flex';
+
+      // reset button style
+      btn.innerText = originalText;
+      btn.style.opacity = "";
+      btn.style.pointerEvents = "";
+    }, 800);
+  }
+
+  // confirm payment handler (checks PIN completeness)
+  function onConfirmPayment() {
+    if (currentPin.length !== PIN_LENGTH) {
+      shakePinDots();
+      return;
+    }
+    // Important: in a real production scenario, we would encrypt and send PIN to backend,
+    // but for this simulation we call the payment processor.
+    processMpesaPayment();
+  }
+
+  // reset everything for new transaction (back to PIN entry)
+  function resetToPinEntry() {
+    // reset pin
+    currentPin = [];
+    updateDotsAndButton();
+    // ensure sections visibility
+    successSection.style.display = 'none';
+    pinSection.style.display = 'block';
+    // refresh reference for next transaction if needed
+    transactionRefCode = generateRef();
+    document.getElementById('transactionRef').innerText = `Ref: ${transactionRefCode}`;
+    // Additional smooth UI: no leftover animations
+  }
+
+  // Keyboard support for numeric entry & backspace / enter
+  function handleGlobalKeydown(e) {
+    // Only when pin section is visible
+    if (pinSection.style.display !== 'none') {
+      const key = e.key;
+      if (key >= '0' && key <= '9') {
+        if (currentPin.length < PIN_LENGTH) {
+          currentPin.push(key);
+          updateDotsAndButton();
+        } else {
+          shakePinDots();
+        }
+        e.preventDefault();
+      } else if (key === 'Backspace') {
+        if (currentPin.length > 0) {
+          currentPin.pop();
+          updateDotsAndButton();
+        } else {
+          shakePinDots();
+        }
+        e.preventDefault();
+      } else if (key === 'Enter') {
+        if (currentPin.length === PIN_LENGTH) {
+          onConfirmPayment();
+        } else {
+          shakePinDots();
+        }
+        e.preventDefault();
+      } else if (key === 'Escape') {
+        clearPin(true);
+        e.preventDefault();
+      }
+    }
+  }
+
+  // attach keypad listeners
+  function bindKeypadEvents() {
+    const keys = keypad.querySelectorAll('.key');
+    keys.forEach(key => {
+      if (key.classList.contains('empty')) return;
+      key.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const val = key.getAttribute('data-value');
+        if (val !== null) {
+          onKeypadPress(val);
+        }
+      });
+    });
+  }
+
+  // Cancel event: clear PIN with shake animation
+  cancelBtn.addEventListener('click', () => {
+    clearPin(true);
+  });
+
+  confirmBtn.addEventListener('click', onConfirmPayment);
+
+  newTxnBtn.addEventListener('click', () => {
+    resetToPinEntry();
+    // focus simulation: reinitialize clean pin entry
+    currentPin = [];
+    updateDotsAndButton();
+  });
+
+  // Initial setup: create correct number of dots based on PIN_LENGTH
+  function initPinDots() {
+    pinDotsContainer.innerHTML = '';
+    for (let i = 0; i < PIN_LENGTH; i++) {
+      const dotDiv = document.createElement('div');
+      dotDiv.classList.add('dot');
+      pinDotsContainer.appendChild(dotDiv);
+    }
+    updateDotsAndButton();
+  }
+
+  // update pin prompt text dynamically to show correct length
+  function updatePinPromptText() {
+    const promptSpan = document.querySelector('.pin-prompt');
+    if (promptSpan) {
+      promptSpan.innerHTML = `<i class="ti ti-lock"></i> Enter M-Pesa PIN (${PIN_LENGTH} digits)`;
+    }
+  }
+
+  // prepare success dynamic elements
+  function initSuccessPlaceholders() {
+    // ensure fresh reference on each new transaction but already set by resetToPinEntry
+    document.getElementById('transactionRef').innerText = `Ref: ${transactionRefCode}`;
+  }
+
+  // also simulate if there's a need to show phone deduction info
+  // add dynamic hint
+  function injectPhoneOwnershipDisclaimer() {
+    // We add a phone number hint to show that the transaction will be deducted from the logged in M-Pesa account.
+    // The demo interactive phone is the 'sender' context. Real M-Pesa would use SIM toolkit.
+    // we just reflect realism.
+    const infoRow = document.querySelector('.info-row');
+    if (infoRow && !infoRow.querySelector('.mpesa-sender-hint')) {
+      const senderHint = document.createElement('div');
+      senderHint.style.display = 'flex';
+      senderHint.style.justifyContent = 'space-between';
+      senderHint.style.marginTop = '8px';
+      senderHint.style.fontSize = '0.7rem';
+      senderHint.style.color = '#4b6b7c';
+      senderHint.style.background = '#f1f9fe';
+      senderHint.style.padding = '6px 12px';
+      senderHint.style.borderRadius = '20px';
+      senderHint.style.marginBottom = '12px';
+      senderHint.innerHTML = `<i class="ti ti-device-mobile"></i> From: Your M-Pesa (${RECIPIENT_PHONE ? '07XX XXX' : 'Registered Number'})`;
+      const amountBox = document.querySelector('.tile-amount');
+      if (amountBox) amountBox.insertAdjacentElement('afterend', senderHint);
+    }
+  }
+
+  // attach keyboard listener
+  document.addEventListener('keydown', handleGlobalKeydown);
+
+  // final initialization
+  function init() {
+    initPinDots();
+    bindKeypadEvents();
+    updatePinPromptText();
+    injectPhoneOwnershipDisclaimer();
+    successSection.style.display = 'none';
+    pinSection.style.display = 'block';
+    currentPin = [];
+    updateDotsAndButton();
+    transactionRefCode = generateRef();
+    document.getElementById('transactionRef').innerText = `Ref: ${transactionRefCode}`;
+  }
+
+  init();
+
+  // Additional dynamic: If you want to allow custom phone number edit (optional for real scenario)
+  // I'm keeping it clean, but recalc recipient phone if needed. For full customization,
+  // the merchant number is visible as RECIPIENT_PHONE (the business paybill). 
+  // In M-Pesa STK, funds are deducted from customer and sent to merchant till.
+  // The prompt shows exactly "Send to Business" and amount.
+  
+  // For future development: any PIN (correct length) triggers success, representing valid PIN entry & transaction processed.
+  // For actual integration, backend would validate PIN via Safaricom API. 
+  // But demo is fully functional simulation; the money transfer flow is coherent.
+</script>
+</body>
+</html>
